@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+*.db
+chroma_data/
+test_chroma_data/
+test_kovon.db
+*.egg-info/
+dist/
+build/
+.DS_Store
+.pytest_cache/
+.coverage

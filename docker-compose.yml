@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  kovon-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: kovon-matching-engine
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./kovon.db
+      - CHROMA_PERSIST_DIR=/app/chroma_data
+      - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+      - USE_OPENAI_EMBEDDINGS=false
+      # Uncomment and set if using OpenAI:
+      # - OPENAI_API_KEY=sk-...
+      # - USE_OPENAI_EMBEDDINGS=true
+    volumes:
+      - chroma_data:/app/chroma_data
+      - sqlite_data:/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  chroma_data:
+  sqlite_data:

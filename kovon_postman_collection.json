@@ -1,0 +1,241 @@
+{
+  "info": {
+    "name": "Kovon AI – Matching Engine",
+    "description": "Complete API collection for the Kovon Semantic Candidate–Job Matching Engine.\n\nFlow:\n1. Create candidates\n2. Create a job\n3. Match candidates to job\n4. (Bonus) Explain a match",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000", "type": "string" },
+    { "key": "candidateId1", "value": "", "type": "string" },
+    { "key": "candidateId2", "value": "", "type": "string" },
+    { "key": "candidateId3", "value": "", "type": "string" },
+    { "key": "jobId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Root",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/",
+            "description": "Check if service is running"
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidates",
+      "item": [
+        {
+          "name": "Create Candidate – ICU Nurse (Obvious Match)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('candidateId1', json.id);",
+                  "pm.test('Has ID', () => pm.expect(json.id).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Sharma\",\n  \"skill_description\": \"Registered nurse with 4 years ICU experience and German A2 level certification. Skilled in ventilator management and critical care.\",\n  \"experience\": 4,\n  \"location\": \"India\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Candidate – General Ward Nurse (Partial Match)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('candidateId2', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Anita Rao\",\n  \"skill_description\": \"General ward nurse with basic patient care and medication administration. No ICU experience. No German language skills.\",\n  \"experience\": 2,\n  \"location\": \"India\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Candidate – Electrician (No Match)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('candidateId3', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ramesh Kumar\",\n  \"skill_description\": \"Electrician with 6 years industrial wiring and panel installation experience. Expert in HV/LV systems.\",\n  \"experience\": 6,\n  \"location\": \"India\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Candidates",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/candidates?skip=0&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["candidates"],
+              "query": [
+                { "key": "skip", "value": "0" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Candidate by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidates/{{candidateId1}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Create Job – ICU Nurse Germany",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('jobId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ICU Nurse\",\n  \"country\": \"Germany\",\n  \"description\": \"Looking for ICU nurse for Germany with hospital experience and basic German language proficiency. Intensive care unit background required.\",\n  \"min_experience\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Jobs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/jobs"
+          }
+        },
+        {
+          "name": "Get Job by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/jobs/{{jobId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matching",
+      "item": [
+        {
+          "name": "Match Candidates to Job (Top 5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has matches array', () => pm.expect(json.matches).to.be.an('array'));",
+                  "pm.test('Matches sorted by score', () => {",
+                  "  for (let i = 1; i < json.matches.length; i++) {",
+                  "    pm.expect(json.matches[i-1].similarityScore).to.be.at.least(json.matches[i].similarityScore);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobId}}/match?top_k=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs", "{{jobId}}", "match"],
+              "query": [{ "key": "top_k", "value": "5" }]
+            }
+          }
+        },
+        {
+          "name": "Match with Min Experience Filter",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobId}}/match?min_experience=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs", "{{jobId}}", "match"],
+              "query": [{ "key": "min_experience", "value": "3" }]
+            }
+          }
+        },
+        {
+          "name": "Match with Country Filter",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/jobs/{{jobId}}/match?country=India",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs", "{{jobId}}", "match"],
+              "query": [{ "key": "country", "value": "India" }]
+            }
+          }
+        },
+        {
+          "name": "[Bonus] Explain Match",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/jobs/{{jobId}}/explain/{{candidateId1}}"
+          }
+        }
+      ]
+    }
+  ]
+}
